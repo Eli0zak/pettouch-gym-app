@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import '../providers/workout_provider.dart';
 import '../providers/exercise_provider.dart';
+import '../providers/settings_provider.dart';
 
 class HistoryScreen extends ConsumerWidget {
   const HistoryScreen({super.key});
@@ -11,6 +12,8 @@ class HistoryScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final logsAsync = ref.watch(workoutLogsProvider);
     final exercisesAsync = ref.watch(exercisesProvider);
+    final settings = ref.watch(settingsProvider);
+    final unit = settings['unit'] as String? ?? 'kg';
 
     return Scaffold(
       backgroundColor: const Color(0xFF0A0A0A),
@@ -87,7 +90,7 @@ class HistoryScreen extends ConsumerWidget {
                               ),
                               const SizedBox(height: 4),
                               Text(
-                                '${log.sets} sets × ${log.reps} reps @ ${log.weight.toStringAsFixed(1)} kg',
+                                '${log.sets} sets × ${log.reps} reps @ ${log.weight.toStringAsFixed(1)} $unit',
                                 style: TextStyle(color: Colors.grey.shade400, fontSize: 13),
                               ),
                               if (log.notes != null && log.notes!.isNotEmpty)

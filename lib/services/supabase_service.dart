@@ -1,9 +1,10 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../models/exercise_model.dart';
 import '../models/workout_log_model.dart';
+import '../models/inbody_log_model.dart';
 
 class SupabaseService {
-  static final _client = Supabase.instance.client;
+  static SupabaseClient get _client => Supabase.instance.client;
 
   // ── Exercises ──────────────────────────────────────────────
   static Future<List<Exercise>> fetchExercises() async {
@@ -33,5 +34,18 @@ class SupabaseService {
         .order('created_at', ascending: false)
         .limit(limit);
     return (res as List).map((e) => WorkoutLog.fromJson(e)).toList();
+  }
+
+  // ── InBody / Weight Metrics ────────────────────────────────
+  static Future<void> insertInBodyLog(InBodyLog log) async {
+    await _client.from('inbody_logs').insert(log.toJson()..remove('id'));
+  }
+
+  static Future<List<InBodyLog>> fetchInBodyLogs() async {
+    final res = await _client
+        .from('inbody_logs')
+        .select()
+        .order('created_at', ascending: false);
+    return (res as List).map((e) => InBodyLog.fromJson(e)).toList();
   }
 }

@@ -1,9 +1,11 @@
 import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../models/workout_log_model.dart';
+import '../models/inbody_log_model.dart';
 
 class LocalStorageService {
   static const _logsKey = 'local_logs';
+  static const _inbodyKey = 'inbody_logs';
   static const _settingsKey = 'settings';
 
   static Future<SharedPreferences> get _prefs async =>
@@ -21,16 +23,6 @@ class LocalStorageService {
     final existing = prefs.getStringList(_logsKey) ?? [];
     existing.add(jsonEncode(log.toLocalJson()));
     await prefs.setStringList(_logsKey, existing);
-  }
-
-  static Future<void> clearSyncedLogs() async {
-    final prefs = await _prefs;
-    final all = await getLocalLogs();
-    final unsynced = all.where((l) => !l.synced).toList();
-    await prefs.setStringList(
-      _logsKey,
-      unsynced.map((l) => jsonEncode(l.toLocalJson())).toList(),
-    );
   }
 
   static Future<void> markLogsSynced() async {
@@ -53,6 +45,47 @@ class LocalStorageService {
     }).toList();
     await prefs.setStringList(
       _logsKey,
+      updated.map((l) => jsonEncode(l.toLocalJson())).toList(),
+    );
+  }
+
+  // ── InBody Logs (Offline) ──────────────────────────────────
+  static Future<List<InBodyLog>> getLocalInBodyLogs() async {
+    final prefs = await _prefs;
+    final raw = prefs.getStringList(_inbodyKey) ?? [];
+    return raw.map((s) => InBodyLog.fromLocalJson(jsonDecode(s))).toList();
+  }
+
+  static Future<void> saveLocalInBodyLog(InBodyLog log) async {
+    final prefs = await _prefs;
+    final existing = prefs.getStringList(_inbodyKey) ?? [];
+    existing.add(jsonEncode(log.toLocalJson()));
+    await prefs.setStringList(_inbodyKey, existing);
+  }
+
+  static Future<void> markInBodyLogsSynced() async {
+    final prefs = await _prefs;
+    final all = await getLocalInBodyLogs();
+    final updated = all.map((l) {
+      if (!l.synced) {
+        return InBodyLog(
+          id: l.id,
+          weight: l.weight,
+          muscleMass: l.muscleMass,
+          bodyFatMass: l.bodyFatMass,
+          bodyFatPercentage: l.bodyFatPercentage,
+          waterPercentage: l.waterPercentage,
+          visceralFatLevel: l.visceralFatLevel,
+          bmr: l.bmr,
+          notes: l.notes,
+          createdAt: l.createdAt,
+          synced: true,
+        );
+      }
+      return l;
+    }).toList();
+    await prefs.setStringList(
+      _inbodyKey,
       updated.map((l) => jsonEncode(l.toLocalJson())).toList(),
     );
   }
