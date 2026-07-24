@@ -14,7 +14,8 @@ class SupabaseService {
 
   // ── Logs ───────────────────────────────────────────────────
   static Future<void> insertLog(WorkoutLog log) async {
-    await _client.from('daily_logs').insert(log.toJson()..remove('id'));
+    final payload = log.toJson()..remove('id')..remove('notes');
+    await _client.from('daily_logs').insert(payload);
   }
 
   static Future<List<WorkoutLog>> fetchLogs() async {

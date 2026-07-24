@@ -37,7 +37,7 @@ class WorkoutLog {
         'sets': sets,
         'reps': reps,
         'created_at': createdAt.toUtc().toIso8601String(),
-        'notes': notes,
+        if (notes != null) 'notes': notes,
       };
 
   Map<String, dynamic> toLocalJson() => {
